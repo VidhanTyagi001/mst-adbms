@@ -1,0 +1,57 @@
+SELECT s.dept, AVG(m.marks) AS avg_high_marks
+FROM Student s
+JOIN Marks m ON s.id = m.student_id
+WHERE m.marks > 80
+GROUP BY s.dept;
+DROP VIEW IF EXISTS Score_High;
+DROP TABLE IF EXISTS Marks;
+DROP TABLE IF EXISTS Student;
+
+CREATE TABLE Student (
+    id INT PRIMARY KEY,
+    name VARCHAR(50) NOT NULL,
+    dept VARCHAR(50) NOT NULL
+);
+
+CREATE TABLE Marks (
+    marks_id INT PRIMARY KEY,
+    student_id INT,
+    subject VARCHAR(50) NOT NULL,
+    marks INT CHECK (marks >= 0 AND marks <= 100),
+    FOREIGN KEY (student_id) REFERENCES Student(id)
+);
+
+INSERT INTO Student (id, name, dept) VALUES
+(1, 'Amit', 'CSE'),
+(2, 'Neha', 'ECE'),
+(3, 'Raj', 'CSE'),
+(4, 'Priya', 'IT'),
+(5, 'Karan', 'ME');
+
+INSERT INTO Marks (marks_id, student_id, subject, marks) VALUES
+(101, 1, 'DBMS', 85),
+(102, 1, 'Java', 78),
+(103, 2, 'DBMS', 92),
+(104, 2, 'Networks', 67),
+(105, 3, 'Java', 81),
+(106, 4, 'DBMS', 59),
+(107, 5, 'Maths', 88),
+(108, 3, 'Networks', 95);
+
+CREATE VIEW Score_High AS
+SELECT s.id, s.name, s.dept, m.subject, m.marks
+FROM Student s
+JOIN Marks m ON s.id = m.student_id
+WHERE m.marks > 80;
+
+-- view contents
+SELECT * FROM Score_High;
+
+-- average marks (for marks > 80) grouped by dept
+SELECT s.dept, ROUND(AVG(m.marks),2) AS avg_high_marks
+FROM Student s
+JOIN Marks m ON s.id = m.student_id
+WHERE m.marks > 80
+GROUP BY s.dept
+ORDER BY s.dept;
+
